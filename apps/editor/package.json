@@ -65,23 +65,23 @@
     "test:types": "tsc",
     "test": "jest --watch",
     "test:ci": "jest",
-    "serve": "snowpack dev",
+    "serve": "vite dev",
     "serve:ie": "webpack serve",
-    "build:i18n": "cross-env webpack --config scripts/webpack.config.i18n.js && webpack --config scripts/webpack.config.i18n.js --env minify",
-    "build:prod": "cross-env webpack build && webpack build --env minify && node tsBannerGenerator.js",
-    "build": "npm run build:esm && npm run build:i18n && npm run build:prod",
-    "build:esm": "rollup -c",
-    "note": "tui-note --tag=$(git describe --tags)",
-    "ts2js": "tsc --outDir tmpdoc --sourceMap false --target ES2015 --noEmit false",
-    "doc:dev": "npm run ts2js && tuidoc --serv",
-    "doc": "npm run ts2js && tuidoc"
+    "build": "vite build",
+    "tauri": "tauri"
   },
   "devDependencies": {
+    "@tauri-apps/api": "^2.10.1",
+    "@tauri-apps/cli": "^2.10.1",
     "@toast-ui/release-notes": "^2.0.1",
     "@types/dompurify": "2.3.3",
-    "cross-env": "^6.0.3"
+    "cross-env": "^6.0.3",
+    "vite": "^8.0.5"
   },
   "dependencies": {
+    "@tauri-apps/plugin-dialog": "^2.7.0",
+    "@tauri-apps/plugin-fs": "^2.5.0",
+    "@tauri-apps/plugin-shell": "^2.3.5",
     "dompurify": "^2.3.3",
     "prosemirror-commands": "^1.1.9",
     "prosemirror-history": "^1.1.3",

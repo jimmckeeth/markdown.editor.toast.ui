@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toast UI Desktop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-color: #1a1a1a;
+        --border-color: rgba(255, 255, 255, 0.1);
+        --hover-color: rgba(255, 255, 255, 0.1);
+        --close-hover: rgba(232, 17, 35, 0.9);
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-color);
+        font-family: 'Inter', sans-serif;
+        color: #fff;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .titlebar {
+        height: 36px;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 500;
+        user-select: none;
+        border-bottom: 1px solid var(--border-color);
+        position: relative;
+        z-index: 1000;
+      }
+      .app-title {
+        padding: 0 16px;
+        color: #999;
+        -webkit-app-region: drag;
+        height: 100%;
+        display: flex;
+        align-items: center;
+      }
+      .menu {
+        display: flex;
+        height: 100%;
+        -webkit-app-region: no-drag;
+      }
+      .menu-item-wrapper {
+        position: relative;
+        height: 100%;
+      }
+      .menu-item {
+        padding: 0 12px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        cursor: default;
+        transition: background-color 0.1s ease;
+      }
+      .menu-item:hover, .menu-item.active {
+        background-color: var(--hover-color);
+      }
+      .dropdown {
+        display: none;
+        position: absolute;
+        top: 36px;
+        left: 0;
+        background-color: #2b2b2b;
+        min-width: 200px;
+        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.5);
+        border: 1px solid var(--border-color);
+        padding: 4px 0;
+      }
+      .dropdown.show {
+        display: block;
+      }
+      .dropdown-item {
+        padding: 6px 16px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        color: #d1d1d1;
+      }
+      .dropdown-item:hover {
+        background-color: #0078d4;
+        color: #fff;
+      }
+      .dropdown-divider {
+        height: 1px;
+        background-color: var(--border-color);
+        margin: 4px 0;
+      }
+      .hotkey {
+        color: #888;
+        font-size: 11px;
+      }
+      .dropdown-item:hover .hotkey {
+        color: #ddd;
+      }
+      .titlebar-spacer {
+        flex: 1;
+        height: 100%;
+        -webkit-app-region: drag;
+      }
+      .titlebar-btn {
+        width: 46px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-app-region: no-drag;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+      }
+      .titlebar-btn svg {
+        width: 10px;
+        height: 10px;
+        fill: currentColor;
+      }
+      .titlebar-btn:hover {
+        background-color: var(--hover-color);
+      }
+      #titlebar-close:hover {
+        background-color: var(--close-hover);
+      }
+      .tab-close::before, .tab-close::after {
+        content: '';
+        position: absolute;
+        width: 1px;
+        height: 8px;
+        background-color: currentColor;
+      }
+      .tab-close::before { transform: rotate(45deg); }
+      .tab-close::after { transform: rotate(-45deg); }
+
+      .new-tab-btn {
+        width: 32px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #999;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .new-tab-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .new-tab-btn::before, .new-tab-btn::after {
+        content: '';
+        position: absolute;
+        background-color: currentColor;
+      }
+      .new-tab-btn::before { width: 10px; height: 1.5px; }
+      .new-tab-btn::after { width: 1.5px; height: 10px; }
+      
+      .tabs-container {
+        display: flex;
+        align-items: center;
+        height: 32px;
+        background-color: transparent;
+        border-bottom: 1px solid var(--border-color);
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .tabs-container::-webkit-scrollbar {
+        display: none;
+      }
+      .tab {
+        height: 100%;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-right: 1px solid var(--border-color);
+        cursor: pointer;
+        font-size: 12px;
+        color: #bbb;
+        min-width: 120px;
+        max-width: 200px;
+        user-select: none;
+      }
+      .tab.active {
+        background-color: var(--bg-color);
+        color: #fff;
+        border-top: 2px solid #0078d4;
+      }
+      .tab span.tab-title {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tab-close {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        margin-left: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        position: relative;
+      }
+      #app-body {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+      }
+      .sidebar {
+        width: 250px;
+        background-color: #222;
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        user-select: none;
+      }
+      .sidebar-header {
+        height: 32px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #888;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .sidebar-btn {
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 4px;
+      }
+      .sidebar-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .sidebar-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 0;
+      }
+      .sidebar-item {
+        padding: 6px 12px 6px 24px;
+        font-size: 13px;
+        color: #ccc;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sidebar-item:hover {
+        background-color: rgba(255,255,255,0.05);
+      }
+      .sidebar-item.selected {
+        background-color: #0c3b5e;
+        color: #fff;
+      }
+      
+      #main-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      
+      #editor-container {
+        flex: 1;
+        overflow: hidden;
+      }
+      /* Editor modifications */
+      .toastui-editor-defaultUI {
+        border: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="titlebar">
+      <div class="app-title" data-tauri-drag-region>Editor</div>
+      <div class="menu">
+        <div class="menu-item-wrapper">
+          <div class="menu-item" id="menu-file">File</div>
+          <div class="dropdown" id="dropdown-file">
+            <div class="dropdown-item" id="action-new"><span>New</span><span class="hotkey">Ctrl+N</span></div>
+            <div class="dropdown-item" id="action-open"><span>Open File...</span><span class="hotkey">Ctrl+O</span></div>
+            <div class="dropdown-item" id="action-open-folder"><span>Open Folder...</span></div>
+            <div class="dropdown-item" id="action-save"><span>Save</span><span class="hotkey">Ctrl+S</span></div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" id="action-exit"><span>Exit</span><span class="hotkey">Alt+F4</span></div>
+          </div>
+        </div>
+        <div class="menu-item-wrapper">
+          <div class="menu-item" id="menu-edit">Edit</div>
+          <div class="dropdown" id="dropdown-edit">
+            <div class="dropdown-item" id="action-undo"><span>Undo</span><span class="hotkey">Ctrl+Z</span></div>
+            <div class="dropdown-item" id="action-redo"><span>Redo</span><span class="hotkey">Ctrl+Y</span></div>
+          </div>
+        </div>
+        <div class="menu-item-wrapper">
+          <div class="menu-item" id="menu-view">View</div>
+          <div class="dropdown" id="dropdown-view">
+            <div class="dropdown-item" id="action-toggle-preview"><span>Toggle Preview</span><span class="hotkey">Ctrl+P</span></div>
+          </div>
+        </div>
+        <div class="menu-item-wrapper">
+          <div class="menu-item" id="menu-help">Help</div>
+          <div class="dropdown" id="dropdown-help">
+            <div class="dropdown-item" id="action-about"><span>About</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="titlebar-spacer" data-tauri-drag-region></div>
+      <div class="titlebar-btn" id="titlebar-minimize">
+        <svg viewBox="0 0 10 1"><rect x="0" y="0" width="10" height="1"></rect></svg>
+      </div>
+      <div class="titlebar-btn" id="titlebar-maximize">
+        <svg viewBox="0 0 10 10"><path d="M0,0v10h10V0H0z M9,9H1V1h8V9z"></path></svg>
+      </div>
+      <div class="titlebar-btn" id="titlebar-close">
+        <svg viewBox="0 0 10 10"><polygon points="10,0.7 9.3,0 5,4.3 0.7,0 0,0.7 4.3,5 0,9.3 0.7,10 5,5.7 9.3,10 10,9.3 5.7,5"></polygon></svg>
+      </div>
+    </div>
+    
+    <div id="app-body">
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <span>Explorer</span>
+          <div class="sidebar-btn" id="btn-open-sidebar-folder" title="Open Folder">
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.543l-1.6-1.6A1.75 1.75 0 0 0 4.707 1H1.75Zm0 1.5h2.957l1.6 1.6A1.75 1.75 0 0 0 7.543 4.5h6.707c.138 0 .25.112.25.25v8.5a.25.25 0 0 1-.25.25H1.75a.25.25 0 0 1-.25-.25V2.75a.25.25 0 0 1 .25-.25Z"></path></svg>
+          </div>
+        </div>
+        <div id="sidebar-content" class="sidebar-content">
+          <!-- Files populate here -->
+        </div>
+      </div>
+      
+      <div id="main-area">
+        <div class="tabs-container" id="tabs-container">
+          <div class="new-tab-btn" id="action-new-tab"></div>
+        </div>
+        <div id="editor-container"></div>
+      </div>
+    </div>
+    
+    <script type="module" src="/desktop-app.ts"></script>
+  </body>
+</html>
